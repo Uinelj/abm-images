@@ -1,0 +1,58 @@
+name: Update UMD Disc Index
+
+on:
+  schedule:
+    # Refresh daily at 09:00 UTC (shortly after LaunchBox's ~08:00 UTC Metadata.zip rebuild)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build compact disc index JSON
+        run: python3 tools/build_disc_index.py --out docs/umd_discs.json
+
+      - name: Add attribution page
+        run: |
+          cat > docs/index.html <<'EOF'
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>ABM UMD Disc Index</title>
+          <p>Compact PSP/PS1 disc art index for AdrenalineBubbleManager.</p>
+          <p>JSON: <a href="umd_discs.json">umd_discs.json</a></p>
+          <p>Metadata pointers sourced from <a href="https://gamesdb.launchbox-app.com/">LaunchBox Games Database</a>. No images are hosted here.</p>
+          EOF
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
