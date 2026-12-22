@@ -38,7 +38,7 @@ jobs:
           <title>ABM UMD Disc Index</title>
           <p>Compact PSP/PS1 disc art index for AdrenalineBubbleManager.</p>
           <p>JSON: <a href="umd_discs.json">umd_discs.json</a></p>
-          <p>Metadata pointers sourced from <a href="https://gamesdb.launchbox-app.com/">LaunchBox Games Database</a>. No images are hosted here.</p>
+          <p>Metadata pointers sourced from <a href="https://gamesdb.launchbox-app.com/">LaunchBox Games Database</a>. Disc serial mappings joined from romm metadata fixtures and <a href="https://github.com/niemasd/GameDB-PSP">GameDB-PSP</a>. No images are hosted here.</p>
           EOF
 
       - name: Upload Pages artifact
